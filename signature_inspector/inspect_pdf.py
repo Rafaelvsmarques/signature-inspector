@@ -26,7 +26,7 @@ def sha(data: bytes) -> str:
 
 
 def inspect_range(data: bytes, token_end: int, token_start: int) -> dict:
-    # Bound candidate parsing independent of the size of the remaining document.
+    # Limite a leitura de cada candidato independentemente do tamanho restante do documento.
     snippet = data[token_end:token_end + MAX_ARRAY_BYTES]
     snippet = snippet.lstrip(WS)
     result = {"token_offset": token_start,
@@ -40,7 +40,7 @@ def inspect_range(data: bytes, token_end: int, token_start: int) -> dict:
         issues.append("No bounded simple array after ByteRange token")
         return result
     raw = snippet[1:snippet.index(b"]")]
-    # This deliberately rejects nested arrays/comments/indirect references.
+    # Este subconjunto rejeita de propósito arrays aninhados, comentários e referências indiretas.
     tokens = re.split(rb"[\x00\t\n\f\r ]+", raw.strip(WS)) if raw.strip(WS) else []
     if len(tokens) != 4 or not all(NUMBER.fullmatch(item) for item in tokens):
         issues.append("Expected four bounded integer values (two offset-length pairs)")
@@ -62,7 +62,7 @@ def inspect_range(data: bytes, token_end: int, token_start: int) -> dict:
         return result
     result["two_segment_shape"] = True
     gap = data[end1:offset2]
-    # A hex-shaped gap is a lexical observation, never evidence of valid CMS.
+    # Uma lacuna com formato hexadecimal é observação lexical, não prova de um CMS válido.
     hex_shaped = len(gap) >= 2 and gap.startswith(b"<") and gap.endswith(b">") and bool(HEX_CONTENT.fullmatch(gap[1:-1]))
     digest = hashlib.sha256()
     digest.update(data[offset1:end1])
@@ -81,7 +81,7 @@ def inspect_range(data: bytes, token_end: int, token_start: int) -> dict:
     }
     if not hex_shaped:
         issues.append("Excluded gap is not a simple hex-shaped lexical string")
-    # Nonzero tail is only a possible coverage/revision indicator.
+    # Uma cauda não nula é apenas um possível indicador de cobertura ou revisão posterior.
     if end2 < len(data):
         issues.append("Bytes follow the second range; possible appended content or partial coverage")
     return result

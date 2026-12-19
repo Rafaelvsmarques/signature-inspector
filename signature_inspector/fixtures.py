@@ -13,7 +13,7 @@ def minimal_pdf(with_placeholder: bool = True, append_revision: bool = False) ->
         b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] /Contents 4 0 R >>",
         b"<< /Length 0 >>\nstream\n\nendstream"
     ]
-    # The signature-shaped unreferenced object is intentionally not a PDF signature.
+    # O objeto sem referência, com formato de assinatura, é propositalmente uma falsa assinatura de teste.
     if with_placeholder:
         objects.append(b"<< /Type /Sig /ByteRange " + PLACEHOLDER_ARRAY +
                        b" /Contents " + HEX_GAP + b" >>")
